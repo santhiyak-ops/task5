@@ -1,5 +1,11 @@
 const express = require("express");
+const cors = require("cors");
+const path = require("path");
 const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "public")));
 const data = require("./db/db");
 const User = require("./models/users");
 const router = express.Router();
@@ -140,4 +146,19 @@ app.use(router);
 
 app.listen(29000, async () => {
   console.log("APP is running");
+});
+app.get("/userNames", async (req, res) => {
+  try {
+    const users = await User.find({}, { name: 1, _id: 0 });
+
+    return res.status(200).json({
+      success: true,
+      data: users,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 });
