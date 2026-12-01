@@ -9,12 +9,18 @@ app.use(express.static(path.join(__dirname, "public")));
 const data = require("./db/db");
 const User = require("./models/users");
 const router = express.Router();
+const cors = require("cors");
 data.connect();
 
 // Parse incoming JSON and HTML form request bodies before routes access req.body.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 app.get("/", (req, res) => {
   return res.json({
     id: 1,
@@ -42,7 +48,8 @@ app.get("/", (req, res) => {
 });
 router.get("/userDetails", async (req, res) => {
   try {
-    const details = await User.find({});
+    const details = await User.find({}).select("name");
+    console.log("Details", details);
     return res.status(200).json({
       success: true,
       data: details,
@@ -93,7 +100,8 @@ router.get("/getUser", async (req, res) => {
         message: "we are not able to get the id",
       });
     }
-    const getDetails = await User.findById(id);
+    const getDetails = await User.findById(id).select("name");
+    console.log("The get details:", getDetails);
     if (!getDetails) {
       return res.status(404).json({
         success: false,
@@ -102,7 +110,7 @@ router.get("/getUser", async (req, res) => {
     }
     return res.status(200).json({
       success: true,
-      data: getDetails,
+      data: getDetails.name,
     });
   } catch (e) {
     return res.status(404).json({
@@ -135,6 +143,24 @@ router.get("/getUserOne/:id", async (req, res) => {
       data: getDetails,
     });
   } catch (e) {
+    return res.status(404).json({
+      success: false,
+      message: e.message,
+    });
+  }
+});
+router.get("/getUserFullDetails/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    // console.log("params ID:", id);
+    const details = await User.findById(id);
+    console.log("Details:", details);
+    return res.status(200).json({
+      success: true,
+      data: details,
+    });
+  } catch (e) {
+    console.log("Error:", e);
     return res.status(404).json({
       success: false,
       message: e.message,
